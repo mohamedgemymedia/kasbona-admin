@@ -167,6 +167,9 @@
             <option value="EUR">EUR</option>
             <option value="GBP">GBP</option>
           </select></label>
+        <label class="f" data-f="payoutLabel"><span>Commission label (optional)</span>
+          <input id="fPayoutLabel" type="text" maxlength="24" placeholder="10.5%" spellcheck="false">
+          <em class="hint">For programs that pay a share of the order instead of a fixed amount. Leave Payout empty then.</em></label>
         <label class="f" data-f="icon"><span>Icon (emoji)</span>
           <input id="fIcon" type="text" maxlength="8" placeholder="🐉"></label>
       </div>
@@ -374,7 +377,8 @@
     if (!/^[a-z0-9][a-z0-9-]{1,40}$/.test(o.id || "")) errs.id = "ID must be lowercase letters, numbers or dashes (2-40 characters).";
     if (all && all.some(function (x) { return x.id === o.id; })) errs.id = "Another offer already uses this ID.";
     if (!/^[a-z0-9-]{2,24}$/.test(o.category || "")) errs.category = "Category must be lowercase letters, numbers or dashes.";
-    if (!(typeof o.payout === "number") || !isFinite(o.payout) || o.payout <= 0 || o.payout > 100000) errs.payout = "Payout must be a number greater than 0.";
+    if (!o.payoutLabel && (!(typeof o.payout === "number") || !isFinite(o.payout) || o.payout <= 0 || o.payout > 100000)) errs.payout = "Payout must be a number greater than 0, or fill the commission label instead.";
+    if (o.payoutLabel && o.payoutLabel.length > 24) errs.payoutLabel = "Keep the label under 24 characters.";
     if (!/^[A-Z]{3}$/.test(o.currency || "")) errs.currency = "Pick a currency.";
     if (!/^[A-Za-z0-9 ._-]{2,24}$/.test(o.network || "")) errs.network = "Network must be 2-24 characters.";
     if (o.countries && o.countries.length) {
@@ -402,6 +406,8 @@
     out.payout = $("fPayout").value === "" ? NaN : Number($("fPayout").value);
     out.currency = $("fCurrency").value;
     out.network = ($("fNetwork").value || "CPAGRIP").trim().toUpperCase();
+    var label = $("fPayoutLabel").value.trim();
+    if (label) { out.payoutLabel = label; out.payout = null; } else { delete out.payoutLabel; }
     out.icon = $("fIcon").value.trim() || (cur.icon || "");
     out.badge = $("fBadge").value || null;
     out.trackingUrl = $("fTracking").value.trim();
@@ -429,6 +435,7 @@
     $("fPayout").value = (o.payout != null && isFinite(o.payout)) ? o.payout : "";
     $("fCurrency").value = o.currency || "USD";
     $("fNetwork").value = o.network || "CPAGRIP";
+    $("fPayoutLabel").value = o.payoutLabel || "";
     $("fIcon").value = o.icon || "";
     $("fBadge").value = o.badge || "";
     $("fTracking").value = o.trackingUrl || "";
@@ -492,7 +499,7 @@
 
     var nums = document.createElement("div");
     nums.className = "offer-nums";
-    [["Payout", isFinite(o.payout) ? money(o.payout, 2, o.currency) : "—"],
+    [["Payout", o.payoutLabel || (isFinite(o.payout) ? money(o.payout, 2, o.currency) : "—")],
      ["EPC", o.epc != null && isFinite(o.epc) ? money(o.epc, 3, o.currency) : "—"],
      ["CR", o.cr != null && isFinite(o.cr) ? fmt(o.cr, 1) + "%" : "—"]
     ].forEach(function (pair) {
@@ -547,7 +554,7 @@
       nm.textContent = (i + 1) + ". " + (o.name || "(no name)");
       var meta = document.createElement("div");
       meta.className = "ai-meta";
-      var bits = [o.category || "no category", isFinite(o.payout) ? money(o.payout, 2, o.currency) : "no payout",
+      var bits = [o.category || "no category", o.payoutLabel || (isFinite(o.payout) ? money(o.payout, 2, o.currency) : "no payout"),
                   o.network || "no network"];
       meta.appendChild(text(bits.join(" · ") + " "));
       var tag = document.createElement("span");
@@ -616,7 +623,7 @@
     state.isNew = i < 0;
     state.idTouched = !state.isNew;
     var blank = {
-      id: "", name: "", category: "", payout: null, currency: "USD", network: "CPAGRIP",
+      id: "", name: "", category: "", payout: null, currency: "USD", network: "CPAGRIP", payoutLabel: "",
       countries: [], trackingUrl: "", icon: "", badge: null, copy: { en: {}, ar: {} }
     };
     var o = state.isNew ? blank : state.data.offers[i];
@@ -778,7 +785,7 @@
         .catch(function (err) { setStatus($("saveStatus"), "bad", text(explain(err))); });
     });
     $("fId").addEventListener("input", function () { state.idTouched = true; onFormInput(); });
-    ["fName", "fCategory", "fPayout", "fCurrency", "fIcon", "fBadge", "fNetwork", "fTracking",
+    ["fName", "fCategory", "fPayout", "fPayoutLabel", "fCurrency", "fIcon", "fBadge", "fNetwork", "fTracking",
      "fCountries", "fEpc", "fCr", "fCatEn", "fDescEn", "fCatAr", "fDescAr"].forEach(function (id) {
       $(id).addEventListener("input", onFormInput);
       $(id).addEventListener("change", onFormInput);
