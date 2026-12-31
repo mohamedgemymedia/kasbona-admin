@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kasbona admin</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com https://kasbona.github.io; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'">
+<meta name="theme-color" content="#070b14">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css?v=8">
+<style>
+  .admin-wrap{max-width:860px;margin:0 auto;padding:18px clamp(12px,4vw,24px) 40px}
+  .admin-card{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:var(--radius);padding:clamp(14px,4vw,22px);margin-bottom:16px}
+  .admin-card h2{font-size:1.05rem;margin-bottom:6px}
+  .admin-sub{color:var(--muted);font-size:.82rem;line-height:1.5}
+  .admin-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .f{display:flex;flex-direction:column;gap:6px;font-size:.78rem;color:var(--muted);margin-bottom:14px}
+  .f>span{font-weight:600;color:var(--text);font-size:.78rem}
+  .f input,.f select,.f textarea{
+    width:100%;min-height:46px;padding:11px 13px;border-radius:12px;
+    background:#0d1526;border:1px solid var(--line2);color:var(--text);font:inherit;font-size:.95rem;
+  }
+  .f textarea{min-height:76px;resize:vertical}
+  .f input:focus,.f select:focus,.f textarea:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:transparent}
+  .f.bad input,.f.bad select,.f.bad textarea{border-color:#ff6b6b}
+  .f .hint{font-size:.72rem;color:#7c8aa5}
+  .err-line{color:#ff8f8f;font-size:.74rem;margin-top:-6px}
+  .grid2{display:grid;gap:0 12px}
+  @media(min-width:620px){.grid2{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr 1fr 1fr}}
+  .btn{min-height:46px}
+  .btn-sm{min-height:40px;padding:8px 14px;font-size:.82rem}
+  .btn-danger{background:transparent;border:1px solid #6b2b2b;color:#ff9a9a}
+  .btn-danger:hover{border-color:#a33;background:rgba(255,80,80,.08)}
+  .admin-list{display:flex;flex-direction:column;gap:10px}
+  .admin-item{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+    border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.02)}
+  .admin-item .ai-main{min-width:0;flex:1 1 200px}
+  .admin-item .ai-name{font-weight:700;font-size:.95rem;overflow-wrap:anywhere}
+  .admin-item .ai-meta{font-size:.75rem;color:var(--muted);margin-top:3px}
+  .admin-item .ai-btns{display:flex;gap:8px;flex-wrap:wrap}
+  .tag-live{font-size:.68rem;padding:2px 8px;border-radius:999px;border:1px solid #2c6e4f;color:#7ee2ab}
+  .tag-demo{font-size:.68rem;padding:2px 8px;border-radius:999px;border:1px solid #5b5330;color:#e2cf7e}
+  .status{margin-top:12px;font-size:.84rem;line-height:1.5;overflow-wrap:anywhere}
+  .status.ok{color:#7ee2ab}
+  .status.bad{color:#ff9a9a}
+  .status a{color:var(--acc2);text-decoration:underline}
+  .gate{max-width:520px;margin:6vh auto 0}
+  .save-bar{position:sticky;bottom:0;z-index:30;margin:0 -4px;padding:10px 4px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,rgba(7,11,20,.4),rgba(7,11,20,.96));display:flex;gap:10px}
+  .save-bar .btn{flex:1}
+  .preview-box{border:1px dashed var(--line2);border-radius:16px;padding:14px}
+  .preview-box .offer-card{animation:none;opacity:1;transform:none}
+  .kicker{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:#7c8aa5;margin-bottom:6px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.78rem;overflow-wrap:anywhere}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<header class="topbar">
+  <a class="brand" href="https://kasbona.github.io/" title="Back to the panel">
+    <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#F2C14E"/><g fill="none" stroke="#0B1120" stroke-width="3" stroke-linecap="square"><path d="M8.3 6.2V17.8"/><path d="M8.6 12.1L15.4 5.8"/><path d="M8.6 11.9L15.7 18.1"/></g></svg>
+    <span class="brand-text"><strong>Kasbona</strong><small>Admin</small></span>
+  </a>
+  <div class="topbar-actions">
+    <span class="pill pill-demo">Admin only</span>
+    <button class="lang-btn hidden" id="forgetBtn" type="button" aria-label="Forget token" title="Forget token on this device">⏏</button>
+  </div>
+</header>
+
+<main class="admin-wrap">
+
+  <!-- ---------- token gate ---------- -->
+  <section class="admin-card gate" id="gate">
+    <p class="kicker">Kasbona admin</p>
+    <h2>Connect with a GitHub token</h2>
+    <p class="admin-sub">
+      This admin page lives on its own site, apart from the public panel. It saves by committing <span class="mono">data.json</span> to
+      <span class="mono">kasbona/kasbona.github.io</span> through GitHub, so it needs a
+      personal access token with <strong>Contents: Read and write</strong> on that one repository.
+      The token is kept only in this browser's storage. It is never sent anywhere except api.github.com,
+      never written into the site, and never saved in the repo.
+    </p>
+    <form id="gateForm" autocomplete="off">
+      <label class="f">
+        <span>Personal access token</span>
+        <input id="tokenInput" type="password" inputmode="text" autocomplete="off" spellcheck="false" placeholder="github_pat_… or ghp_…" required>
+        <em class="hint">GitHub → Settings → Developer settings → Personal access tokens → Fine-grained. Repository access: only kasbona/kasbona.github.io. Permissions: Contents = Read and write.</em>
+      </label>
+      <div class="admin-row">
+        <button class="btn btn-primary" type="submit" id="connectBtn">Connect</button>
+        <a class="btn btn-ghost" href="https://kasbona.github.io/">Back to the panel</a>
+      </div>
+    </form>
+    <div class="status" id="gateStatus" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- ---------- editor app ---------- -->
+  <section id="app" class="hidden">
+    <div class="admin-card">
+      <div class="admin-row" style="justify-content:space-between">
+        <div>
+          <p class="kicker">Editing</p>
+          <h2 style="margin:0">Offers</h2>
+          <p class="admin-sub" id="repoLine">kasbona/kasbona.github.io · data.json</p>
+        </div>
+        <div class="admin-row">
+          <a class="btn btn-ghost btn-sm" href="https://kasbona.github.io/" target="_blank" rel="noopener">View live</a>
+          <button class="btn btn-ghost btn-sm" type="button" id="reloadBtn">Reload</button>
+        </div>
+      </div>
+      <div class="status" id="saveStatus" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="admin-card">
+      <div class="admin-row" style="justify-content:space-between;margin-bottom:12px">
+        <div>
+          <h2 style="margin:0">Current offers</h2>
+          <p class="admin-sub" id="offerCount"></p>
+        </div>
+        <button class="btn btn-primary btn-sm" type="button" id="addBtn">+ Add offer</button>
+      </div>
+      <div class="admin-list" id="offerList"></div>
+    </div>
+
+    <!-- editor -->
+    <div class="admin-card hidden" id="editorCard">
+      <p class="kicker" id="editorKicker">Edit offer</p>
+      <h2 id="editorTitle">Offer</h2>
+      <div class="status" id="editorStatus" role="status" aria-live="polite"></div>
+
+      <div class="grid2">
+        <label class="f" data-f="name"><span>Name</span>
+          <input id="fName" type="text" maxlength="60" placeholder="Dragon Legend"></label>
+        <label class="f" data-f="id"><span>ID (used in links)</span>
+          <input id="fId" type="text" maxlength="40" placeholder="dragon-legend" spellcheck="false">
+          <em class="hint">Lowercase letters, numbers and dashes. Must be unique.</em></label>
+      </div>
+
+      <div class="grid2">
+        <label class="f" data-f="category"><span>Category</span>
+          <input id="fCategory" type="text" maxlength="24" list="catList" placeholder="games" spellcheck="false">
+          <datalist id="catList"></datalist>
+          <em class="hint">New categories get their own filter on the panel.</em></label>
+        <label class="f" data-f="badge"><span>Badge</span>
+          <select id="fBadge">
+            <option value="">None</option>
+            <option value="hot">HOT</option>
+            <option value="new">NEW</option>
+          </select></label>
+      </div>
+
+      <div class="grid3">
+        <label class="f" data-f="payout"><span>Payout</span>
+          <input id="fPayout" type="number" step="0.01" min="0" inputmode="decimal" placeholder="1.20"></label>
+        <label class="f" data-f="currency"><span>Currency</span>
+          <select id="fCurrency">
+            <option value="USD">USD</option>
+            <option value="EUR">EUR</option>
+            <option value="GBP">GBP</option>
+          </select></label>
+        <label class="f" data-f="icon"><span>Icon (emoji)</span>
+          <input id="fIcon" type="text" maxlength="8" placeholder="🐉"></label>
+      </div>
+
+      <label class="f" data-f="countries"><span>Countries</span>
+        <input id="fCountries" type="text" placeholder="SA, AE, KW" spellcheck="false">
+        <em class="hint">Two-letter codes, comma separated. Leave empty for every country.</em></label>
+
+      <label class="f" data-f="trackingUrl"><span>Tracking URL</span>
+        <input id="fTracking" type="url" inputmode="url" placeholder="https://track.network.com/click.php?lp=1&s1={sub_id}" spellcheck="false">
+        <em class="hint">https only. Use {sub_id} where the publisher's sub-id goes, or leave it out and it is appended as s1. Leave empty to keep the local preview link.</em></label>
+
+      <div class="grid2">
+        <label class="f" data-f="epc"><span>EPC (optional)</span>
+          <input id="fEpc" type="number" step="0.001" min="0" inputmode="decimal" placeholder="0.084"></label>
+        <label class="f" data-f="cr"><span>Conversion rate % (optional)</span>
+          <input id="fCr" type="number" step="0.1" min="0" inputmode="decimal" placeholder="9.2"></label>
+      </div>
+
+      <p class="kicker" style="margin-top:6px">Card copy</p>
+      <div class="grid2">
+        <label class="f" data-f="catEn"><span>English label</span>
+          <input id="fCatEn" type="text" maxlength="40" placeholder="Mobile game"></label>
+        <label class="f" data-f="descEn"><span>English description</span>
+          <input id="fDescEn" type="text" maxlength="60" placeholder="New player sign-up"></label>
+        <label class="f" data-f="catAr"><span>Arabic label</span>
+          <input id="fCatAr" type="text" maxlength="40" dir="rtl" placeholder="لعبة موبايل"></label>
+        <label class="f" data-f="descAr"><span>Arabic description</span>
+          <input id="fDescAr" type="text" maxlength="60" dir="rtl" placeholder="تسجيل لاعب جديد"></label>
+      </div>
+
+      <p class="kicker" style="margin-top:6px">Preview</p>
+      <div class="preview-box" id="previewBox"></div>
+
+      <div class="save-bar">
+        <button class="btn btn-primary" type="button" id="saveBtn">Save to GitHub</button>
+        <button class="btn btn-ghost" type="button" id="cancelBtn">Cancel</button>
+      </div>
+      <div class="status" id="commitStatus" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="admin-card">
+      <p class="kicker">Publish</p>
+      <label class="f" style="margin-bottom:10px"><span>Commit message</span>
+        <input id="commitMsg" type="text" maxlength="120" value="Update offers from the admin page"></label>
+      <p class="admin-sub">Saving commits the whole data file, so the panel and every generated link pick it up together. GitHub Pages usually serves the new version within about a minute.</p>
+      <div class="admin-row" style="margin-top:12px">
+        <button class="btn btn-primary" type="button" id="publishBtn">Publish changes</button>
+        <span class="admin-sub" id="dirtyLine">No unsaved changes.</span>
+      </div>
+      <div class="status" id="publishStatus" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- fixed target: one repo, one file, nothing else ---------- */
+  var OWNER = "kasbona";
+  var REPO = "kasbona.github.io";
+  var PATH = "data.json";
+  var BRANCH = "main";
+  var API = "https://api.github.com";
+  var LIVE_DATA = "https://kasbona.github.io/data.json";
+  var TOKEN_KEY = "kasbona.admin.token";
+
+  var state = {
+    token: "",
+    data: null,
+    sha: null,
+    editing: -1,        /* index in offers, -1 when the editor is closed */
+    isNew: false,
+    dirty: false,
+    saving: false,
+    idTouched: false
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- small helpers ---------- */
+  function slugify(s) {
+    return String(s || "").toLowerCase().trim()
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+  }
+  function b64encode(str) {
+    var bytes = new TextEncoder().encode(str);
+    var bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function b64decode(str) {
+    var bin = atob(String(str || "").replace(/\s/g, ""));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  var CURRENCY = { USD: "$", EUR: "\u20ac", GBP: "\u00a3" };
+  function fmt(n, d) {
+    var p = Number(n).toFixed(d).split(".");
+    p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return p.join(".");
+  }
+  function money(v, d, code) {
+    var sym = CURRENCY[String(code || "USD").toUpperCase()] || (code ? code + " " : "$");
+    return sym + fmt(v, d);
+  }
+  function setStatus(el, kind, html) {
+    el.className = "status" + (kind ? " " + kind : "");
+    el.textContent = "";
+    if (html) el.appendChild(html);
+  }
+  function text(s) { return document.createTextNode(s); }
+  function link(href, label) {
+    var a = document.createElement("a");
+    a.href = href; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = label;
+    return a;
+  }
+
+  /* ---------- GitHub API ---------- */
+  function api(path, opts) {
+    opts = opts || {};
+    var headers = {
+      "Authorization": "Bearer " + state.token,
+      "Accept": "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28"
+    };
+    if (opts.body) headers["Content-Type"] = "application/json";
+    return fetch(API + path, {
+      method: opts.method || "GET",
+      headers: headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+      cache: "no-store"
+    }).then(function (res) {
+      return res.text().then(function (t) {
+        var body = null;
+        try { body = t ? JSON.parse(t) : null; } catch (e) { body = { message: t }; }
+        if (!res.ok) {
+          var err = new Error((body && body.message) || ("HTTP " + res.status));
+          err.status = res.status;
+          throw err;
+        }
+        return body;
+      });
+    });
+  }
+
+  function explain(err) {
+    var s = err && err.status;
+    if (s === 401) return "GitHub rejected the token (401). It may be expired or mistyped. Press ⏏ and connect a new one.";
+    if (s === 403) return "GitHub refused the write (403). Check that the token has Contents: Read and write on " + OWNER + "/" + REPO + ". " + (err.message || "");
+    if (s === 404) return "Not found (404). The token cannot see " + OWNER + "/" + REPO + ", or the branch " + BRANCH + " changed. " + (err.message || "");
+    if (s === 409) return "Someone else changed the file first (409). Press Reload, then make your edit again.";
+    if (s === 422) return "GitHub rejected the commit (422): " + (err.message || "");
+    if (!s) return "Could not reach GitHub: " + (err && err.message ? err.message : "network error") + ". Check the connection and try again.";
+    return "GitHub error " + s + ": " + (err.message || "");
+  }
+
+  function verifyToken() {
+    return api("/repos/" + OWNER + "/" + REPO).then(function (repo) {
+      var canPush = repo && repo.permissions && repo.permissions.push;
+      if (!canPush) throw new Error("This token can read the repo but not write to it. Give it Contents: Read and write on " + OWNER + "/" + REPO + ".");
+      return repo;
+    });
+  }
+
+  function loadFile() {
+    return api("/repos/" + OWNER + "/" + REPO + "/contents/" + PATH + "?ref=" + BRANCH)
+      .then(function (file) {
+        state.sha = file.sha;
+        var text = b64decode(file.content);
+        var json = JSON.parse(text);
+        if (!json || !Array.isArray(json.offers)) throw new Error("data.json does not look like the offers file (no offers array).");
+        state.data = json;
+        return json;
+      })
+      .catch(function (err) {
+        if (err.status === 404) return loadLive();
+        throw err;
+      });
+  }
+
+  /* The data file lives in the other repo. If it is ever missing there, read
+     the live copy so a save cannot start from an empty list. */
+  function loadLive() {
+    return fetch(LIVE_DATA + "?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) {
+        if (!r.ok) throw new Error("data.json is missing from the repo and the live copy could not be read (HTTP " + r.status + ").");
+        return r.json();
+      })
+      .then(function (json) {
+        if (!json || !Array.isArray(json.offers)) throw new Error("The live data file does not look like the offers file.");
+        state.sha = null;
+        state.data = json;
+        return json;
+      });
+  }
+
+  /* ---------- validation ---------- */
+  function validateOffer(o, all) {
+    var errs = {};
+    if (!o.name || !String(o.name).trim()) errs.name = "Give the offer a name.";
+    if (!/^[a-z0-9][a-z0-9-]{1,40}$/.test(o.id || "")) errs.id = "ID must be lowercase letters, numbers or dashes (2-40 characters).";
+    if (all && all.some(function (x) { return x.id === o.id; })) errs.id = "Another offer already uses this ID.";
+    if (!/^[a-z0-9-]{2,24}$/.test(o.category || "")) errs.category = "Category must be lowercase letters, numbers or dashes.";
+    if (!(typeof o.payout === "number") || !isFinite(o.payout) || o.payout <= 0 || o.payout > 100000) errs.payout = "Payout must be a number greater than 0.";
+    if (!/^[A-Z]{3}$/.test(o.currency || "")) errs.currency = "Pick a currency.";
+    if (o.countries && o.countries.length) {
+      var bad = o.countries.filter(function (c) { return !/^[A-Z]{2}$/.test(c); });
+      if (bad.length) errs.countries = "Country codes must be two letters, like SA or US (" + bad.join(", ") + ").";
+    }
+    if (o.trackingUrl) {
+      if (!/^https:\/\/[^\s]+$/i.test(o.trackingUrl)) errs.trackingUrl = "Tracking URL must start with https:// and contain no spaces.";
+      else if (/\{sub_?id\}/i.test(o.trackingUrl) === false && o.trackingUrl.indexOf("?") === -1 && o.trackingUrl.indexOf("&") !== -1) {
+        errs.trackingUrl = "That URL has a & but no ?. Check the tracking URL.";
+      }
+    }
+    if (o.epc != null && (!isFinite(o.epc) || o.epc < 0)) errs.epc = "EPC must be a number, or empty.";
+    if (o.cr != null && (!isFinite(o.cr) || o.cr < 0 || o.cr > 100)) errs.cr = "Conversion rate must be between 0 and 100, or empty.";
+    if (o.badge && o.badge !== "hot" && o.badge !== "new") errs.badge = "Badge must be HOT, NEW or none.";
+    return errs;
+  }
+
+  function readForm() {
+    var cur = state.editing >= 0 ? state.data.offers[state.editing] : {};
+    var out = JSON.parse(JSON.stringify(cur));
+    out.id = $("fId").value.trim().toLowerCase();
+    out.name = $("fName").value.trim();
+    out.category = $("fCategory").value.trim().toLowerCase();
+    out.payout = $("fPayout").value === "" ? NaN : Number($("fPayout").value);
+    out.currency = $("fCurrency").value;
+    out.icon = $("fIcon").value.trim() || (cur.icon || "");
+    out.badge = $("fBadge").value || null;
+    out.trackingUrl = $("fTracking").value.trim();
+    var countries = $("fCountries").value.split(",").map(function (c) { return c.trim().toUpperCase(); }).filter(Boolean);
+    out.countries = countries;
+    var epc = $("fEpc").value;
+    var cr = $("fCr").value;
+    if (epc === "") delete out.epc; else out.epc = Number(epc);
+    if (cr === "") delete out.cr; else out.cr = Number(cr);
+    out.copy = out.copy || {};
+    out.copy.en = out.copy.en || {};
+    out.copy.ar = out.copy.ar || {};
+    out.copy.en.cat = $("fCatEn").value.trim();
+    out.copy.en.desc = $("fDescEn").value.trim();
+    out.copy.ar.cat = $("fCatAr").value.trim();
+    out.copy.ar.desc = $("fDescAr").value.trim();
+    if (!$("fName").value.trim() && out.copy.en.name) out.name = out.copy.en.name;
+    return out;
+  }
+
+  function fillForm(o) {
+    $("fName").value = o.name || "";
+    $("fId").value = o.id || "";
+    $("fCategory").value = o.category || "";
+    $("fPayout").value = (o.payout != null && isFinite(o.payout)) ? o.payout : "";
+    $("fCurrency").value = o.currency || "USD";
+    $("fIcon").value = o.icon || "";
+    $("fBadge").value = o.badge || "";
+    $("fTracking").value = o.trackingUrl || "";
+    $("fCountries").value = (o.countries || []).join(", ");
+    $("fEpc").value = (o.epc != null && isFinite(o.epc)) ? o.epc : "";
+    $("fCr").value = (o.cr != null && isFinite(o.cr)) ? o.cr : "";
+    var en = (o.copy && o.copy.en) || {};
+    var ar = (o.copy && o.copy.ar) || {};
+    $("fCatEn").value = en.cat || "";
+    $("fDescEn").value = en.desc || "";
+    $("fCatAr").value = ar.cat || "";
+    $("fDescAr").value = ar.desc || "";
+  }
+
+  function clearFieldErrors() {
+    document.querySelectorAll(".f.bad").forEach(function (el) { el.classList.remove("bad"); });
+    document.querySelectorAll(".err-line").forEach(function (el) { el.remove(); });
+  }
+
+  function showFieldErrors(errs) {
+    clearFieldErrors();
+    Object.keys(errs).forEach(function (key) {
+      var box = document.querySelector('[data-f="' + key + '"]');
+      if (!box) return;
+      box.classList.add("bad");
+      var p = document.createElement("div");
+      p.className = "err-line";
+      p.textContent = errs[key];
+      box.appendChild(p);
+    });
+  }
+
+  /* ---------- preview ---------- */
+  function renderPreview(o) {
+    var box = $("previewBox");
+    box.textContent = "";
+    var card = document.createElement("article");
+    card.className = "offer-card";
+
+    var top = document.createElement("div");
+    top.className = "offer-top";
+    var icon = document.createElement("span");
+    icon.className = "offer-icon"; icon.setAttribute("aria-hidden", "true");
+    icon.textContent = o.icon || "◆";
+    var mid = document.createElement("div");
+    mid.style.minWidth = "0";
+    var nm = document.createElement("div");
+    nm.className = "offer-name"; nm.textContent = o.name || "Offer name";
+    var cat = document.createElement("div");
+    cat.className = "offer-cat";
+    cat.textContent = (o.copy && o.copy.en && o.copy.en.cat) || o.category || "category";
+    mid.appendChild(nm); mid.appendChild(cat);
+    top.appendChild(icon); top.appendChild(mid);
+    if (o.badge === "hot" || o.badge === "new") {
+      var b = document.createElement("span");
+      b.className = "badge " + o.badge;
+      b.textContent = o.badge === "hot" ? "HOT" : "NEW";
+      top.appendChild(b);
+    }
+    card.appendChild(top);
+
+    var nums = document.createElement("div");
+    nums.className = "offer-nums";
+    [["Payout", isFinite(o.payout) ? money(o.payout, 2, o.currency) : "—"],
+     ["EPC", o.epc != null && isFinite(o.epc) ? money(o.epc, 3, o.currency) : "—"],
+     ["CR", o.cr != null && isFinite(o.cr) ? fmt(o.cr, 1) + "%" : "—"]
+    ].forEach(function (pair) {
+      var cell = document.createElement("div");
+      cell.className = "offer-num";
+      var l = document.createElement("span"); l.textContent = pair[0];
+      var v = document.createElement("b"); v.textContent = pair[1];
+      if (pair[0] === "Payout") v.className = "pay";
+      cell.appendChild(l); cell.appendChild(v);
+      nums.appendChild(cell);
+    });
+    card.appendChild(nums);
+
+    var desc = document.createElement("p");
+    desc.className = "gen-note";
+    desc.textContent = (o.copy && o.copy.en && o.copy.en.desc) || "";
+    card.appendChild(desc);
+
+    var foot = document.createElement("div");
+    foot.className = "offer-foot";
+    var s1 = document.createElement("span");
+    s1.className = "btn btn-primary"; s1.textContent = "Get link";
+    var s2 = document.createElement("span");
+    s2.className = "offer-link"; s2.textContent = "Details";
+    foot.appendChild(s1); foot.appendChild(s2);
+    card.appendChild(foot);
+
+    box.appendChild(card);
+  }
+
+  /* ---------- list ---------- */
+  function renderList() {
+    var wrap = $("offerList");
+    wrap.textContent = "";
+    var offers = state.data.offers || [];
+    $("offerCount").textContent = offers.length + (offers.length === 1 ? " offer" : " offers") + " in data.json";
+    if (!offers.length) {
+      var empty = document.createElement("p");
+      empty.className = "admin-sub";
+      empty.textContent = "No offers yet. Use + Add offer.";
+      wrap.appendChild(empty);
+      return;
+    }
+    offers.forEach(function (o, i) {
+      var row = document.createElement("div");
+      row.className = "admin-item";
+
+      var main = document.createElement("div");
+      main.className = "ai-main";
+      var nm = document.createElement("div");
+      nm.className = "ai-name";
+      nm.textContent = (i + 1) + ". " + (o.name || "(no name)");
+      var meta = document.createElement("div");
+      meta.className = "ai-meta";
+      var bits = [o.category || "no category", isFinite(o.payout) ? money(o.payout, 2, o.currency) : "no payout"];
+      meta.appendChild(text(bits.join(" · ") + " "));
+      var tag = document.createElement("span");
+      var live = o.trackingUrl && /^https:\/\//i.test(o.trackingUrl);
+      tag.className = live ? "tag-live" : "tag-demo";
+      tag.textContent = live ? "live URL" : "preview link";
+      meta.appendChild(tag);
+      main.appendChild(nm); main.appendChild(meta);
+
+      var btns = document.createElement("div");
+      btns.className = "ai-btns";
+      btns.appendChild(btn("Edit", function () { openEditor(i); }, "btn-ghost btn-sm"));
+      btns.appendChild(btn("↑", function () { move(i, -1); }, "btn-ghost btn-sm", i === 0, "Move up"));
+      btns.appendChild(btn("↓", function () { move(i, 1); }, "btn-ghost btn-sm", i === offers.length - 1, "Move down"));
+      btns.appendChild(btn("Delete", function () { removeOffer(i); }, "btn-danger btn-sm"));
+
+      row.appendChild(main); row.appendChild(btns);
+      wrap.appendChild(row);
+    });
+  }
+
+  function btn(label, fn, cls, disabled, aria) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn " + (cls || "btn-ghost");
+    b.textContent = label;
+    if (aria) b.setAttribute("aria-label", aria);
+    if (disabled) b.disabled = true;
+    else b.addEventListener("click", fn);
+    return b;
+  }
+
+  function markDirty() {
+    state.dirty = true;
+    $("dirtyLine").textContent = "Unsaved changes.";
+    $("dirtyLine").style.color = "#e2cf7e";
+  }
+  function markClean() {
+    state.dirty = false;
+    $("dirtyLine").textContent = "No unsaved changes.";
+    $("dirtyLine").style.color = "";
+  }
+
+  function move(i, dir) {
+    var offers = state.data.offers;
+    var j = i + dir;
+    if (j < 0 || j >= offers.length) return;
+    var tmp = offers[i]; offers[i] = offers[j]; offers[j] = tmp;
+    renderList(); markDirty();
+    if (state.editing === i) state.editing = j;
+    else if (state.editing === j) state.editing = i;
+  }
+
+  function removeOffer(i) {
+    var o = state.data.offers[i];
+    if (!window.confirm("Delete \"" + (o.name || o.id) + "\" from the list? It is removed from the site when you publish.")) return;
+    state.data.offers.splice(i, 1);
+    if (state.editing === i) closeEditor();
+    else if (state.editing > i) state.editing--;
+    renderList(); markDirty();
+  }
+
+  /* ---------- editor ---------- */
+  function openEditor(i) {
+    state.editing = i;
+    state.isNew = i < 0;
+    state.idTouched = !state.isNew;
+    var blank = {
+      id: "", name: "", category: "", payout: null, currency: "USD", countries: [],
+      trackingUrl: "", icon: "", badge: null, copy: { en: {}, ar: {} }
+    };
+    var o = state.isNew ? blank : state.data.offers[i];
+    $("editorKicker").textContent = state.isNew ? "New offer" : "Edit offer";
+    $("editorTitle").textContent = state.isNew ? "Add an offer" : (o.name || "Offer");
+    fillForm(o);
+    clearFieldErrors();
+    setStatus($("commitStatus"), "", null);
+    renderPreview(o);
+    $("editorCard").classList.remove("hidden");
+    $("editorCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function closeEditor() {
+    state.editing = -1;
+    $("editorCard").classList.add("hidden");
+    clearFieldErrors();
+  }
+
+  function onFormInput() {
+    var o = readForm();
+    if (!state.idTouched && !state.isNew) {
+      /* keep the existing id unless the user changes it */
+      o.id = state.data.offers[state.editing].id;
+    }
+    if (state.isNew && !state.idTouched) {
+      o.id = slugify($("fName").value);
+      $("fId").value = o.id;
+    }
+    renderPreview(o);
+  }
+
+  /* ---------- save ---------- */
+  function save() {
+    if (state.saving) return;
+    var o = readForm();
+    if (!state.idTouched) o.id = state.isNew ? slugify(o.name) : state.data.offers[state.editing].id;
+    var others = state.data.offers.filter(function (x, idx) { return idx !== state.editing; });
+    var errs = validateOffer(o, others);
+    if (Object.keys(errs).length) {
+      showFieldErrors(errs);
+      setStatus($("editorStatus"), "bad", text("Not saved: fix the highlighted fields first."));
+      $("editorCard").scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    clearFieldErrors();
+    if (state.isNew) state.data.offers.push(o);
+    else state.data.offers[state.editing] = o;
+    state.isNew = false;
+    renderList();
+    closeEditor();
+    markDirty();
+    setStatus($("saveStatus"), "", text("Committing to GitHub…"));
+    publish();
+  }
+
+  function publish() {
+    if (state.saving) return;
+    state.saving = true;
+    $("publishBtn").disabled = true;
+    setStatus($("publishStatus"), "", text("Committing to GitHub…"));
+    var payload = {
+      message: ($("commitMsg").value || "Update offers from the admin page").slice(0, 120),
+      content: b64encode(JSON.stringify(state.data, null, 2) + "\n"),
+      branch: BRANCH
+    };
+    if (state.sha) payload.sha = state.sha;
+
+    api("/repos/" + OWNER + "/" + REPO + "/contents/" + PATH, { method: "PUT", body: payload })
+      .then(function (res) {
+        state.sha = res && res.content ? res.content.sha : state.sha;
+        markClean();
+        var box = document.createElement("span");
+        box.appendChild(text("Saved. GitHub Pages is rebuilding and usually serves it within about a minute. "));
+        if (res && res.commit && res.commit.html_url) {
+          box.appendChild(link(res.commit.html_url, "Commit " + String(res.commit.sha || "").slice(0, 7)));
+          box.appendChild(text(" · "));
+        }
+        box.appendChild(link("https://kasbona.github.io/?t=" + Date.now(), "Open the live panel"));
+        setStatus($("publishStatus"), "ok", box);
+        setStatus($("saveStatus"), "ok", text("Published."));
+      })
+      .catch(function (err) {
+        var msg = explain(err);
+        setStatus($("publishStatus"), "bad", text(msg));
+      })
+      .then(function () {
+        state.saving = false;
+        $("publishBtn").disabled = false;
+      });
+  }
+
+  /* ---------- boot ---------- */
+  function fillCategories() {
+    var list = $("catList");
+    list.textContent = "";
+    var cats = (state.data && state.data.categories) || [];
+    cats.forEach(function (c) {
+      if (!c || !c.id || c.id === "all") return;
+      var opt = document.createElement("option");
+      opt.value = c.id;
+      list.appendChild(opt);
+    });
+  }
+
+  function showApp() {
+    $("gate").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    $("forgetBtn").classList.remove("hidden");
+    renderList();
+    fillCategories();
+  }
+
+  function connect(token) {
+    state.token = token;
+    setStatus($("gateStatus"), "", text("Checking the token…"));
+    $("connectBtn").disabled = true;
+    verifyToken()
+      .then(loadFile)
+      .then(function () {
+        localStorage.setItem(TOKEN_KEY, token);
+        setStatus($("gateStatus"), "", null);
+        showApp();
+      })
+      .catch(function (err) {
+        state.token = "";
+        setStatus($("gateStatus"), "bad", text(explain(err)));
+      })
+      .then(function () { $("connectBtn").disabled = false; });
+  }
+
+  function forget() {
+    if (!window.confirm("Forget the token on this device? You will need to paste it again to make changes.")) return;
+    localStorage.removeItem(TOKEN_KEY);
+    state.token = ""; state.data = null; state.sha = null;
+    closeEditor();
+    $("app").classList.add("hidden");
+    $("gate").classList.remove("hidden");
+    $("forgetBtn").classList.add("hidden");
+    $("tokenInput").value = "";
+    setStatus($("gateStatus"), "", text("Token forgotten on this device."));
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    $("gateForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var token = $("tokenInput").value.trim();
+      if (!token) return;
+      connect(token);
+    });
+    $("forgetBtn").addEventListener("click", forget);
+    $("addBtn").addEventListener("click", function () { openEditor(-1); });
+    $("cancelBtn").addEventListener("click", closeEditor);
+    $("saveBtn").addEventListener("click", save);
+    $("publishBtn").addEventListener("click", publish);
+    $("reloadBtn").addEventListener("click", function () {
+      if (state.dirty && !window.confirm("Reload from GitHub and drop your unsaved changes?")) return;
+      loadFile().then(function () { renderList(); fillCategories(); markClean(); setStatus($("saveStatus"), "ok", text("Reloaded from GitHub.")); })
+        .catch(function (err) { setStatus($("saveStatus"), "bad", text(explain(err))); });
+    });
+    $("fId").addEventListener("input", function () { state.idTouched = true; onFormInput(); });
+    ["fName", "fCategory", "fPayout", "fCurrency", "fIcon", "fBadge", "fTracking",
+     "fCountries", "fEpc", "fCr", "fCatEn", "fDescEn", "fCatAr", "fDescAr"].forEach(function (id) {
+      $(id).addEventListener("input", onFormInput);
+      $(id).addEventListener("change", onFormInput);
+    });
+    window.addEventListener("beforeunload", function (e) {
+      if (state.dirty) { e.preventDefault(); e.returnValue = ""; }
+    });
+
+    /* test hooks: pure helpers plus a token-free demo of the editor, so the
+       form and the card preview can be checked without a token. Nothing here
+       can commit: publishing needs a token the visitor has not entered. */
+    window.__kasbonaAdmin = {
+      slugify: slugify,
+      validateOffer: validateOffer,
+      b64encode: b64encode,
+      b64decode: b64decode,
+      demo: function () {
+        return loadLive().then(function () {
+          $("gate").classList.add("hidden");
+          $("app").classList.remove("hidden");
+          renderList();
+          fillCategories();
+          openEditor(0);
+          return "ok";
+        });
+      }
+    };
+
+    var saved = localStorage.getItem(TOKEN_KEY);
+    if (saved) connect(saved);
+  });
+})();
+</script>
+</body>
+</html>
